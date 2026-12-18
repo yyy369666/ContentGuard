@@ -1,0 +1,21 @@
+name: ContentGuard
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build && cmake --build build -j 2
+      - run: ctest --test-dir build --output-on-failure
+      - run: ./build/bench
+      - name: Check persistence across restarts
+        run: |
+          ./build/guard demo.db &
+          pid=$!
+          curl -fsS --retry 5 --retry-connrefused -d '加群' http://127.0.0.1:18781/notes/demo/0/submit | grep pending
+          kill "$pid"
+          wait "$pid" || true
+          ./build/guard demo.db &
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:18781/notes/demo/history | grep pending
