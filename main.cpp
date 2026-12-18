@@ -80,6 +80,10 @@ void reply(httplib::Response& res,int status,const Json& json){
 int main(int argc,char** argv){
     History log(argc>1?argv[1]:"guard.db");
     httplib::Server api;
+    // Idle HTTP/1.1 connections occupy blocking workers. Reserve space for
+    // a 16-request review burst and release idle workers promptly.
+    api.new_task_queue = [] { return new httplib::ThreadPool(24); };
+    api.set_keep_alive_timeout(1);
     api.set_payload_max_length(8192);
     api.Get("/health",[](auto&,auto& res){reply(res,200,{{"ok",true}});});
     api.Post("/scan/(v1|v2)",[](auto& req,auto& res){
@@ -99,4 +103,3 @@ int main(int argc,char** argv){
     cout<<"ContentGuard http://127.0.0.1:18781"<<endl;
     return api.listen("127.0.0.1",18781)?0:1;
 }
-
