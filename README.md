@@ -1,5 +1,7 @@
 # ContentGuard
 
+[![CI](https://github.com/yyy369666/ContentGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/yyy369666/ContentGuard/actions/workflows/ci.yml)
+
 C++17 本地文本审核服务。使用 Aho–Corasick 自动机识别关键词，用 SQLite 追加记录每次操作。配套 Java 项目 AuditTest 通过 HTTP 测试同一服务。适合学习审核状态流转、并发冲突与规则回归。
 
 ## 快速运行
@@ -47,6 +49,6 @@ bench.cpp 生成 500 个固定前缀词与 2,000 篇 512 字节合成文本。Wi
 
 计时只覆盖内存匹配，构建单列。词表分布、文本长度与硬件会影响结果，不能外推到接口时延。
 
-## 持续集成模板
+## 持续集成
 
-ci.example.yml 为未启用的 GitHub Actions 示例。具有工作流写入权限的维护者可将其放入 .github/workflows/ci.yml 后启用。当前测试结果来自本地运行。
+推送代码、提交拉取请求或手动触发时运行测试。查看 [GitHub Actions 运行记录](https://github.com/yyy369666/ContentGuard/actions/workflows/ci.yml) 或 [工作流配置](.github/workflows/ci.yml)。
